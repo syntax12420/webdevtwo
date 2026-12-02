@@ -168,6 +168,12 @@ Verification passed: 39 focused admin/catalog/index HTTP checks, 45 category API
 
 ## Package rebuild commands
 
+Scoped backend repair, December 2: deploy `includes/bootstrap.php`, `login.php`, `signup.php`, both password handlers and `includes/account-security.php` together. Existing pre-update sessions must sign in again once. Password resets/changes require a transactional audit and revoke other authenticated sessions without a schema migration. Existing passwords, payment settings and API keys were preserved. PHP and application MySQL connections now use Philippine time.
+
+`bin/order_maintenance.php` supplies GCash reservation expiry and browser-independent confirmation of stored payment intents. It defaults to preview. A trusted application-server scheduler with PHP CLI access can run `php /absolute/app/path/bin/order_maintenance.php --expire-gcash --reconcile-cards --apply --limit=25` every five minutes. No scheduler or public cron endpoint is installed. Payment evidence and uncertain reservations are held for review; existing local simulation/non-API settings are not changed and skip card reconciliation. Private cursor files require writable protected storage.
+
+`bin/reconcile_legacy_gcash.php` and `database/reconcile_order8.sql` are optional operator tools for one exact legacy record. Actual collection verification and an evidence note are mandatory; never apply them automatically to another store. The SQL file defines a guarded procedure without an automatic CALL. The current local record is already corrected and was not reapplied during this source repair. See README-XAMPP.md for the active file map, CLI commands and verification runners.
+
 From `C:\xampp\htdocs\webdevtwo`, run:
 
 ```powershell

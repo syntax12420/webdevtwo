@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/password-policy.php';
+require_once __DIR__ . '/includes/account-security.php';
 $user = require_login();
 $error = '';
 $success = '';
@@ -26,26 +27,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new RuntimeException('The new passwords do not match.');
         }
 
-        $stmt = db()->prepare('SELECT password_hash FROM users WHERE id = ? AND is_active = 1 LIMIT 1');
-        $stmt->execute([(int)$user['id']]);
-        $storedHash = $stmt->fetchColumn();
-        if (!is_string($currentInput) || !is_string($storedHash) || !password_verify($currentPassword, $storedHash)) {
-            throw new RuntimeException('The current password is incorrect.');
-        }
-        if (password_verify($newPassword, $storedHash)) {
-            throw new RuntimeException('Choose a new password different from your current password.');
-        }
-
-        db()->prepare('UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ?')
-            ->execute([password_hash($newPassword, PASSWORD_DEFAULT), (int)$user['id']]);
-        session_regenerate_id(true);
-        $_SESSION['_csrf'] = bin2hex(random_bytes(32));
-        log_audit('auth.password_changed', (int)$user['id']);
+        $hash = change_account_password(db(), (int)$user['id'], $currentPassword, $newPassword);
+        establish_authenticated_session((int)$user['id'], $hash);
         $success = 'Your password has been updated.';
+    } catch (PDOException $ex) {
+        log_server_exception('password change failed', $ex);
+        $error = 'The password could not be changed. Please try again later.';
     } catch (Throwable $ex) {
+        if (!($ex instanceof RuntimeException)) log_server_exception('password change failed', $ex);
         $error = $ex instanceof RuntimeException
             ? $ex->getMessage()
-            : 'The password could not be changed. Check the local database setup and try again.';
+            : 'The password could not be changed. Please try again later.';
     }
 }
 ?>

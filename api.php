@@ -269,11 +269,10 @@ try {
             json_response(['ok'=>true,'order'=>['id'=>$orderId,'order_ref'=>$orderRef,'payment_method'=>$fields['payment_method'],'payment_status'=>$payStatus,'fulfillment_status'=>$fulfillment,'total'=>number_format($totalCents/100,2,'.',''),'email'=>$fields['email'],'phone'=>$fields['phone'],'turnaround_text'=>$turnaroundText,'receipt_url'=>'receipt.php?ref=' . rawurlencode($orderRef)] ]);
         } catch (Throwable $ex) {
             if ($pdo->inTransaction()) $pdo->rollBack();
-            if ($ex instanceof PDOException && (string)$ex->getCode() === '42S22') {
-                error_log('WBDV checkout schema failure [SQLSTATE ' . $ex->getCode() . ']: ' . $ex->getMessage());
-                json_response(['ok'=>false,'error'=>'The database schema is missing a column required by this version. Back up wbdv_db and follow the database upgrade/repair steps in README-XAMPP.md. Re-importing schema.sql or seed.sql does not add columns to existing tables.'],500);
+            if ($ex instanceof PDOException) {
+                log_server_exception('checkout database failure', $ex);
+                json_response(['ok'=>false,'error'=>'The order could not be saved. Please try again later.'],503);
             }
-            if ($ex instanceof PDOException) error_log('WBDV checkout database failure [SQLSTATE ' . $ex->getCode() . ']: ' . $ex->getMessage());
             $message = $ex instanceof RuntimeException ? $ex->getMessage() : 'The order could not be saved. Please try again.';
             json_response(['ok'=>false,'error'=>$message],422);
         }

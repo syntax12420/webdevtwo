@@ -17,9 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = db()->prepare('SELECT id,full_name,email,password_hash,role,is_active FROM users WHERE email=? LIMIT 1');
             $stmt->execute([$email]); $row = $stmt->fetch();
             if ($row && (int)$row['is_active'] === 1 && password_verify($password, $row['password_hash'])) {
-                session_regenerate_id(true);
-                $_SESSION['user_id'] = (int)$row['id'];
-                $_SESSION['_csrf'] = bin2hex(random_bytes(32));
+                establish_authenticated_session((int)$row['id'], (string)$row['password_hash']);
                 db()->prepare('UPDATE users SET last_login_at=NOW() WHERE id=?')->execute([$row['id']]);
                 log_audit('auth.login', (int)$row['id']);
                 if ($row['role'] !== 'customer') { header('Location: admin.php'); exit; }

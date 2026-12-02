@@ -176,8 +176,8 @@ try:
     check('Payment Approved' in tracking and 'Demo mode &mdash; no real charge' in tracking,'Tracking has clean status and a demo indication')
     admin=Client();admin.login('admin@example.com','admin123')
     _,dashboard,_=admin.page('/admin.php')
-    check('Digital Gateway Summary' in dashboard and 'Cleared Card Transactions:' in dashboard
-          and 'Settled Merchant Gross:' in dashboard and 'Live settlement reports from online banking gateways. Aggregated balances reflect authorized and batch-cleared funds.' in dashboard,
+    check('Simulated Card Summary' in dashboard and 'Simulated Card Transactions:' in dashboard
+          and 'Simulated Gross Revenue:' in dashboard and 'Local simulation totals only. No real funds were transferred.' in dashboard,
           'Dashboard renders requested summary wording over the existing local fixture totals')
     _,orders,_=admin.page('/admin.php?tab=orders')
     check('Payment Approved' in orders and 'Demo mode &mdash; no real charge' not in orders,'Admin Orders has an approved badge without the removed subtext')

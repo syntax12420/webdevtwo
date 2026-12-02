@@ -38,10 +38,12 @@ receipt.php reset-password.php sales-report.php script.js shop-filters.js shop.p
 shopstyle.css signup.php site-ui.css site-ui.js terms.php ticket.php track.php
 validate_checkout.php waybill.php
 """.split()
-CLI_FILES = ["bin/create_admin.php", "bin/migrate_audit_fixes.php", "bin/verify_deployment.php"]
+CLI_FILES = ["bin/create_admin.php", "bin/migrate_audit_fixes.php", "bin/verify_deployment.php",
+             "bin/order_maintenance.php", "bin/reconcile_legacy_gcash.php"]
 SQL_FILES = [
     "database/schema.sql", "database/seed.sql", "database/migrate_from_legacy.sql",
     "database/repair_order_item_variants.sql",
+    "database/reconcile_order8.sql",
 ]
 PROTECTION_FILES = [
     "storage/.htaccess", "storage/private/.htaccess", "storage/private/receipts/.htaccess",

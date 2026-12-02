@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // Shared security, session, configuration, and database helpers for WBDV.
+date_default_timezone_set('Asia/Manila');
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 if (session_status() !== PHP_SESSION_ACTIVE) {
     ini_set('session.use_strict_mode', '1');
@@ -88,6 +89,7 @@ function db(): PDO {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
+    $pdo->exec("SET time_zone = '+08:00'");
     return $pdo;
 }
 
@@ -120,17 +122,38 @@ function require_csrf(): void {
 function current_user(): ?array {
     if (empty($_SESSION['user_id'])) return null;
     try {
-        $stmt = db()->prepare('SELECT id, full_name, email, role, is_active FROM users WHERE id = ? LIMIT 1');
+        $stmt = db()->prepare('SELECT id, full_name, email, role, is_active, password_hash FROM users WHERE id = ? LIMIT 1');
         $stmt->execute([(int)$_SESSION['user_id']]);
         $user = $stmt->fetch();
-        if (!$user || !(int)$user['is_active']) {
-            unset($_SESSION['user_id']);
+        $fingerprint = $_SESSION['_auth_fingerprint'] ?? null;
+        if (!$user || !(int)$user['is_active'] || !is_string($fingerprint)
+            || !hash_equals(auth_session_fingerprint((string)$user['password_hash']), $fingerprint)) {
+            unset($_SESSION['user_id'], $_SESSION['_auth_fingerprint'], $_SESSION['receipt_order_grants'],
+                $_SESSION['reorder_tokens'], $_SESSION['admin_reset_link'], $_SESSION['admin_catalog_draft']);
             return null;
         }
+        unset($user['password_hash']);
         return $user;
     } catch (Throwable $ex) {
         return null;
     }
+}
+
+/** A password-hash change revokes every previously authenticated session. */
+function auth_session_fingerprint(string $passwordHash): string {
+    return hash_hmac('sha256', $passwordHash, (string)app_config()['app_key']);
+}
+
+function establish_authenticated_session(int $userId, string $passwordHash): void {
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $userId;
+    $_SESSION['_auth_fingerprint'] = auth_session_fingerprint($passwordHash);
+    $_SESSION['_csrf'] = bin2hex(random_bytes(32));
+}
+
+/** Detailed diagnostics belong in the server log, never a browser response. */
+function log_server_exception(string $context, Throwable $error): void {
+    error_log('WBDV ' . $context . ' [' . get_class($error) . ']: ' . $error->getMessage());
 }
 
 /** All administrator permissions; departmental staff retain explicit grants. */

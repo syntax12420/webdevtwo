@@ -241,6 +241,72 @@ The sanitized [deployment ZIP](implementation-guide/deployment-package.zip) cont
 
 See [hosting notes](implementation-guide/hosting-notes.md) for additional host-specific considerations; the current runtime behavior and migration instructions in this README take precedence over historical examples.
 
+## Scoped backend corrections - December 2, 2026
+
+These corrections preserve `config.local.php`, the existing payment configuration/API keys and every existing account password. PHP uses `Asia/Manila`; each application MySQL connection uses `+08:00`. Global server configuration and historical timestamps are unchanged.
+
+| Item | Active files | Result |
+| --- | --- | --- |
+| Legacy GCash order 8 | `includes/payment-reconciliation.php`, `bin/reconcile_legacy_gcash.php`, optional `database/reconcile_order8.sql` | Exact identity/amount/state guards, explicit verified collection, mandatory review/audit and atomic updates to `approved`. No change to sales predicates, inventory or fulfillment. Repeats make no change. |
+| Unpaid stock expiry | `includes/order-maintenance.php`, `bin/order_maintenance.php` | Expires safe, unshipped unpaid GCash reservations older than 24 hours. Evidence, previous approvals, ambiguous metadata and missing reservation history hold the order for review. Stock/history/notification/audit commit together. |
+| Closed-browser fallback | Same maintenance files | Checks stored processor intents through the existing server API confirmation flow, without creating new attempts or relying on a browser. Individual failures do not block later orders. |
+| Safe database errors | `api.php`, `change-password.php`, `reset-password.php`, bootstrap logging helper | Detailed PDO diagnostics stay in the server log; customers receive generic failure messages. |
+| Audited password reset/change | `includes/account-security.php`, both password handlers, `includes/bootstrap.php`, `login.php`, `signup.php` | Password and reset-token writes roll back if audit fails. Password-hash session fingerprints revoke old authenticated sessions on their next protected request. |
+| Honest dashboard copy | `admin.php` | Simulated Card Summary, Simulated Card Transactions and Simulated Gross Revenue; explicit no-real-funds wording. |
+| Checkout assertion | `tests/shared-inputs-and-checkout.test.js` | Expects Complete payment. |
+| Time alignment | `includes/bootstrap.php` | PHP Asia/Manila and application MySQL +08:00. |
+
+**Deploy the bootstrap, login/signup, password handlers and new account-security helper together. Existing pre-update sessions must sign in again once.** A successful customer password reset revokes all previous authenticated sessions. A successful password change refreshes the initiating session and revokes other devices. No session table/schema migration is required; old session files cannot authorize a protected request after revocation.
+
+From the project folder, preview maintenance (no updates or provider requests):
+
+```powershell
+& 'C:\xampp\php\php.exe' .\bin\order_maintenance.php
+```
+
+Apply either job explicitly:
+
+```powershell
+& 'C:\xampp\php\php.exe' .\bin\order_maintenance.php --expire-gcash --apply
+& 'C:\xampp\php\php.exe' .\bin\order_maintenance.php --reconcile-cards --apply --limit=25
+```
+
+For recurring operation, a trusted scheduler on the application server can run this every five minutes:
+
+```text
+C:\xampp\php\php.exe C:\xampp\htdocs\webdevtwo\bin\order_maintenance.php --expire-gcash --reconcile-cards --apply --limit=25
+```
+
+In Windows Task Scheduler, use `C:\xampp\php\php.exe` as the program and the rest of the command as arguments. Adapt absolute paths on a Linux host. The tool does not install a scheduler or expose a public cron URL. A host needs PHP CLI/scheduler access or an authenticated internal integration that invokes the PHP functions. Recurring apply runs use a private locked cursor to reach later rows and revisit pending/errors after wrapping. Preview does not advance that cursor. Use `--after-id=0` to override a saved starting position.
+
+The card job uses existing configuration as-is. It deliberately skips the current local simulation mode and installations not already configured for API confirmation. It never fabricates a payment or starts a new charge. Genuine confirmation still requires valid saved intent/payment associations, amount, currency and processor mode.
+
+Inspect the guarded Order 8 correction:
+
+```powershell
+& 'C:\xampp\php\php.exe' .\bin\reconcile_legacy_gcash.php
+```
+
+The current local database already has both statuses `approved`, one correction review and one matching audit after the project owner's confirmation of actual collection. It is recognized by the unchanged sales rules. Orders 4 and 7 are already Cancelled with their expiry audits. These completed business changes were verified and were not applied a second time in this source repair. The private snapshot for this pass is `storage/private/backups/before-scoped-backend-confirmation-20261202.json`; original source copies are under `storage/private/deployment/before-scoped-backend-20261202-089f58/`.
+
+For a separate copy still containing the exact unreconciled record, apply only after independent collection verification:
+
+```powershell
+& 'C:\xampp\php\php.exe' .\bin\reconcile_legacy_gcash.php --apply --payment-verified --evidence="Actual verified collection reference and review note"
+```
+
+An optional `--actor-id=ID` must be an active authorized payment reviewer. The SQL file only defines a guarded procedure; it has no automatic CALL and is not an automatic migration. It requires routine privileges. Prefer the CLI/PHP helper on restricted hosts. No uploaded receipt or provider confirmation is invented.
+
+Focused verification:
+
+```powershell
+node --test --test-isolation=none --test-reporter=dot tests/*.test.js
+python tests/backend-operations.py
+python tests/account-security-http.py
+```
+
+The Python runners create and remove marked disposable databases and disable external provider execution. The security tests use separate cookie jars to verify actual cross-device revocation and inject database/audit failures to verify rollback and generic frontend errors. The package includes the helpers, CLI tools and optional SQL but excludes private credentials, backups, sessions and maintenance cursors.
+
 ## Troubleshooting
 
 - **Database connection fails:** confirm MySQL listens on `3307`, `pdo_mysql` is enabled, `wbdv_db` exists, and neither process environment nor `config.local.php` selects a different database.

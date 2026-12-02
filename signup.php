@@ -24,11 +24,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo = db();
             $pdo->beginTransaction();
             $stmt = $pdo->prepare("INSERT INTO users (full_name,email,password_hash,role,is_active,created_at,updated_at) VALUES (?,?,?,'customer',1,NOW(),NOW())");
-            $stmt->execute([$name,$email,password_hash($password,PASSWORD_DEFAULT)]);
+            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+            $stmt->execute([$name,$email,$passwordHash]);
             $id = (int)$pdo->lastInsertId();
             insert_audit_in_transaction($pdo, $id, 'auth.register', $id);
             $pdo->commit();
-            session_regenerate_id(true); $_SESSION['user_id'] = $id; $_SESSION['_csrf'] = bin2hex(random_bytes(32));
+            establish_authenticated_session($id, $passwordHash);
             header('Location: account.php?welcome=1'); exit;
         } catch (PDOException $ex) {
             if ($pdo instanceof PDO && $pdo->inTransaction()) $pdo->rollBack();

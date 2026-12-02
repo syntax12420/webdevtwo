@@ -190,7 +190,7 @@ test('inline card retry handles provider failure without losing the saved order'
   assert.equal(argumentsReceived[1].email, order.email);
   assert.equal(argumentsReceived[1].phone, order.phone);
   assert.equal(nodes['open-card-checkout'].disabled, false);
-  assert.equal(nodes['open-card-checkout'].textContent, 'Pay securely');
+  assert.equal(nodes['open-card-checkout'].textContent, 'Complete payment');
   assert.equal(nodes['card-checkout-result'].textContent, 'Provider unavailable.');
   assert.equal(context.activeOrder, order);
 });
