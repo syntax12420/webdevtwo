@@ -1,0 +1,146 @@
+/* WBDV v1.5 canonical design system + scoped homepage layout.
+   Keep brand tokens here; page-specific stylesheets consume these aliases. */
+:root {
+  --brand-blue: #48C6C4;
+  --brand-blue-deep: #2EA9B0;
+  --brand-pink: #F973A9;
+  --brand-pink-deep: #EF4F90;
+  --brand-navy: #1B3A57;
+  --brand-light-blue: #AEE5FF;
+  --brand-yellow: #FEEF71;
+  --brand-page: #F7F9FA;
+  --brand-surface: #FFFFFF;
+  --brand-text: #1B3A57;
+  --brand-muted: #586B79;
+  --brand-border: #DFE7EB;
+  --brand-rose-ink: #9D3B61;
+  --brand-focus: #286F78;
+  --brand-success: #176B48;
+  --brand-warning: #805B12;
+  --brand-danger: #A33737;
+  --brand-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --ease-out: cubic-bezier(.2, .65, .3, 1);
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --radius-sm: .5rem;
+  --radius-md: .75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.125rem;
+  --control-height: 44px;
+  --shadow-soft: 0 4px 20px rgba(27,58,87,.045);
+  --shadow-hover: 0 12px 32px rgba(27,58,87,.09);
+
+  /* Compatibility aliases used by the existing page-specific CSS. */
+  --primary-blue: var(--brand-blue);
+  --primary-blue-deep: var(--brand-blue-deep);
+  --dark-blue: var(--brand-navy);
+  --pink: var(--brand-pink);
+  --pink-deep: var(--brand-pink-deep);
+  --light-blue: var(--brand-light-blue);
+  --yellow: var(--brand-yellow);
+  --white: #FFFFFF;
+  --bg-gray: var(--brand-page);
+  --footer-blue: var(--brand-blue);
+  --cream: #FFFDF8;
+  --surface: rgba(255,255,255,.92);
+  --surface-strong: #FFFFFF;
+  --border-soft: rgba(27,58,87,.10);
+  --text-muted: var(--brand-muted);
+
+  --app-ink: var(--brand-navy);
+  --app-muted: var(--brand-muted);
+  --app-blue: var(--brand-blue);
+  --app-blue-dark: var(--brand-navy);
+  --app-border: var(--brand-border);
+  --app-bg: var(--brand-page);
+  --app-card: #FFFFFF;
+  --app-green: var(--brand-success);
+  --app-red: var(--brand-danger);
+}
+
+/* Homepage-only reset and layout. These selectors intentionally do not leak
+   into the account, checkout, informational, or administrative templates. */
+.home-page, .home-page * { box-sizing: border-box; }
+.home-page { min-height: 100vh; margin: 0; padding: 0; background: #F8FBFC; color: var(--brand-navy); display: flex; flex-direction: column; overflow-x: clip; font-family: var(--brand-font); }
+.home-page header, .home-page .site-footer { flex-shrink: 0; }
+.home-page .top-bar { display:flex; justify-content:center; align-items:center; background:var(--brand-blue); min-height:4px; padding:0; }
+.home-page .navbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; background:#fff; padding:12px clamp(16px,3vw,32px); border-bottom:1px solid var(--border-soft); box-shadow:0 5px 18px rgba(27,58,87,.07); }
+.home-page .logo a { display:inline-flex; flex-direction:column; gap:3px; font-size:clamp(1.6rem,2.6vw,2rem); line-height:1.05; text-decoration:none; font-family:'Bubblegum Sans', cursive; color:var(--brand-navy); }
+.home-page .logo span { color:var(--brand-pink); font-family:var(--brand-font); font-size:.72rem; font-weight:700; }
+.home-page .logo-container { flex:1 1 180px; display:flex; justify-content:flex-start; min-width:0; }
+.home-page .nav-links-container { display:flex; justify-content:center; }
+.home-page .nav-buttons-container { flex:1 1 240px; display:flex; justify-content:flex-end; min-width:0; }
+.home-page .nav-links { list-style:none; display:flex; flex-wrap:wrap; gap:clamp(12px,2vw,24px); justify-content:center; align-items:center; margin:0; padding:0; }
+.home-page .nav-links li a { text-decoration:none; color:var(--brand-navy); font-weight:750; padding:9px 4px; border-bottom:3px solid transparent; }
+.home-page .nav-links li a:hover, .home-page .nav-links li a:focus-visible, .home-page .nav-links li a.active { border-color:var(--brand-pink); }
+.home-page .nav-buttons { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:10px; min-width:0; }
+.home-page .account-btn { gap:9px; }
+.home-page .account-btn .navbar-user-avatar { display:block; flex:0 0 28px; width:28px; height:28px; min-width:28px; max-width:28px; border-radius:50%; object-fit:cover; object-position:center; border:1px solid rgba(27,58,87,.12); background:#edf3f5; box-shadow:0 1px 4px rgba(27,58,87,.12); }
+.home-page .wishlist, .home-page .my-bag { background:var(--brand-blue); color:var(--brand-navy); border:1px solid var(--brand-blue-deep); border-radius:999px; min-height:var(--control-height); padding:9px 15px; font-size:.9rem; font-weight:750; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; box-shadow:0 3px 0 rgba(27,58,87,.08); }
+.home-page .wishlist:hover, .home-page .my-bag:hover { background:var(--brand-pink); border-color:var(--brand-pink-deep); }
+.home-page .hero { margin:32px auto; border:1px solid #e5edef; border-radius:28px; box-shadow:none; overflow:hidden; flex:0 0 auto; min-height:540px; display:flex; align-items:center; justify-content:center; gap:clamp(28px,5vw,64px); width:min(1240px,calc(100% - 64px)); background:linear-gradient(120deg,#eef7f6,#fffafb); padding:clamp(28px,4vw,56px); position:relative; isolation:isolate; }
+.home-page .hero-image { z-index:1; flex:1 1 46%; display:flex; justify-content:center; align-items:center; min-width:0; max-height:100%; }
+.home-page .hero-image img { display:block; width:auto; max-width:100%; max-height:min(62vh,570px); border-radius:var(--radius-lg); object-fit:contain; }
+.home-page .hero-content { z-index:1; flex:1 1 46%; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; text-align:left; max-width:540px; min-width:0; }
+.home-page .text-container { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; width:100%; }
+.home-page .bird-icon { width:50px; height:auto; margin-bottom:24px; object-fit:contain; }
+.home-page .hero-title { margin:0; font-size:clamp(2.5rem,4.3vw,4rem); line-height:1.12; letter-spacing:-.04em; font-weight:600; text-wrap:balance; }
+.home-page .blue-box, .home-page .yellow-box { display:block; max-width:100%; margin:0; padding:0; border-radius:0; background:none; box-shadow:none; font:inherit; text-align:inherit; }
+.home-page .blue-box { color:var(--brand-navy); }
+.home-page .yellow-box { margin-top:8px; color:var(--brand-rose-ink); }
+.home-page .hero-shop-link { display:inline-flex; align-items:center; justify-content:center; margin-top:32px; min-height:48px; background:var(--brand-navy); border:1px solid var(--brand-navy); color:#fff; text-decoration:none; font-weight:600; border-radius:12px; padding:13px 24px; box-shadow:none; }
+.home-page .hero-shop-link:hover { background:#294e6a; border-color:#294e6a; }
+.home-page .hero-circles { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:visible; }
+.home-page .circle { position:absolute; border-radius:50%; opacity:.14; }
+.home-page .circle:nth-child(n+4) { display:none; }
+.home-page .circle1 { width:80px;height:80px;background:#FF5C8A;top:20%;left:10%; }
+.home-page .circle2 { width:50px;height:50px;background:#FDBF47;bottom:15%;right:25%; }
+.home-page .circle3 { width:60px;height:60px;background:#A0F2B3;top:60%;left:15%; }
+.home-page .circle4 { width:40px;height:40px;background:#E2A9F2;bottom:30%;right:5%; }
+.home-page .circle5 { width:70px;height:70px;background:#FFCCCC;top:10%;right:10%; }
+.home-page .circle6 { width:55px;height:55px;background:#CCE0FF;top:25%;right:5%; }
+.home-page .circle7 { width:40px;height:40px;background:#FFFACD;top:5%;right:25%; }
+.home-page .sidebar { position:fixed; top:0; right:-400px; width:min(390px,92vw); height:100%; height:100dvh; background:#fff; box-shadow:-10px 0 32px rgba(27,58,87,.20); transition:right .25s ease-in-out; padding:20px; display:flex; flex-direction:column; z-index:1000; }
+.home-page .sidebar.active { right:0; }
+.home-page .sidebar-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:15px; }
+.home-page .sidebar-header h2 { font-size:1.35rem; color:var(--brand-navy); margin:0; }
+.home-page .close-btn { background:var(--brand-pink); border:0; border-radius:50%; min-width:40px; min-height:40px; font-size:1.1rem; cursor:pointer; color:var(--brand-navy); }
+.home-page .sidebar-content { flex:1 1 auto; min-height:0; overflow-y:auto; }
+.home-page .cart-count { display:inline-flex; justify-content:center; align-items:center; min-width:1.45rem; min-height:1.45rem; border-radius:999px; background:#fff; color:var(--brand-navy); padding:0 .3rem; }
+
+@media (max-width: 900px) {
+  .home-page .navbar { justify-content:center; }
+  .home-page .logo-container { flex:1 1 100%; justify-content:center; text-align:center; }
+  .home-page .nav-links-container { flex:1 1 auto; }
+  .home-page .nav-buttons-container { flex:1 1 auto; }
+  .home-page .hero { width:calc(100% - 32px); margin:20px auto; gap:24px; padding:32px 24px; min-height:460px; }
+}
+@media (max-width: 700px) {
+  .home-page .navbar { gap:10px; padding:12px 14px; }
+  .home-page .nav-links { gap:10px 16px; font-size:.9rem; }
+  .home-page .nav-buttons-container, .home-page .nav-buttons { width:100%; justify-content:center; }
+  .home-page .hero { flex-direction:column; min-height:auto; padding:24px 22px 32px; justify-content:flex-start; gap:24px; }
+  .home-page .hero-image, .home-page .hero-content { width:100%; flex:0 1 auto; }
+  .home-page .hero-image img { max-height:42vh; max-height:42dvh; }
+  .home-page .hero-content { max-width:100%; align-items:center; text-align:center; }
+  .home-page .text-container { align-items:center; }
+  .home-page .hero-title { font-size:clamp(2rem,8.5vw,2.9rem); }
+  .home-page .bird-icon { width:36px; margin-bottom:16px; }
+  .home-page .circle { display:none; }
+}
+@media (max-width: 390px) {
+  .home-page .nav-links { gap:8px 12px; }
+  .home-page .nav-buttons { gap:7px; }
+  .home-page .wishlist, .home-page .my-bag { padding:8px 11px; font-size:.82rem; }
+  .home-page .sidebar { padding:15px; }
+}

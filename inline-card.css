@@ -1,0 +1,28 @@
+/* Inline payment module inherits the existing navy/teal checkout design. */
+.inline-card-module { margin:14px 0 20px; padding:22px; border:1px solid #d6e2ea; border-radius:16px; background:linear-gradient(135deg,#f6fafc,#fff); }
+.inline-card-module .inline-card-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.inline-card-module .inline-card-heading h3 { margin:0; color:var(--brand-navy,#1B3A57); font-size:1.1rem; line-height:1.4; }
+.inline-card-module .inline-card-heading p { margin:5px 0 0; color:var(--brand-muted,#586B79); font-size:.875rem; line-height:1.6; }
+.inline-card-module .inline-card-network { flex-shrink:0; padding:6px 9px; border:1px solid #d3e0e8; border-radius:7px; color:#1B3A57; background:#fff; font-size:.75rem; font-weight:750; }
+.inline-card-module .input-group { margin-bottom:16px; min-width:0; }
+.inline-card-module .input-group:last-child { margin-bottom:0; }
+.inline-card-module label { display:block; margin-bottom:7px; color:#1B3A57; font-size:.9rem; font-weight:650; }
+.inline-card-module input { width:100%; min-height:46px; border:1px solid #bccedb; border-radius:9px; padding:11px 13px; font:inherit; background:#fff; color:#1B3A57; }
+.inline-card-module input[aria-invalid="true"] { border-color:#a33737; background:#fffafa; }
+.inline-card-module input:focus-visible { outline:3px solid #bce5e9; outline-offset:2px; border-color:#2ea9b0; }
+.inline-card-module .inline-card-numeric { font-variant-numeric:tabular-nums; letter-spacing:.045em; }
+.inline-card-module .inline-card-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+.inline-card-module .inline-card-row .input-group { margin-bottom:0; }
+.inline-card-module .inline-card-error { display:block; margin-top:6px; font-size:.8rem; line-height:1.5; color:#9b3434; }
+.inline-card-module .inline-card-error[hidden] { display:none; }
+.inline-card-module .inline-card-note { margin:15px 0 0; color:#586B79; font-size:.8rem; line-height:1.6; }
+.inline-card-setup { padding:10px 12px; border-left:3px solid #caad65; border-radius:5px; background:#fff8e8; color:#6f5319; line-height:1.6; font-size:.875rem; }
+.inline-card-module .inline-card-demo { display:inline-block; margin:0 0 16px; padding:6px 10px; border:1px solid #c9dfe4; border-radius:8px; color:#315b67; background:#eff7f8; font-size:.78rem; line-height:1.5; }
+.inline-card-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:16px 0 10px; }
+.inline-card-actions [hidden] { display:none; }
+#card-checkout-result { line-height:1.6; }
+@media(max-width:480px) {
+  .inline-card-module { padding:17px; }
+  .inline-card-module .inline-card-heading { flex-direction:column; gap:10px; }
+  .inline-card-module .inline-card-row { gap:12px; }
+}

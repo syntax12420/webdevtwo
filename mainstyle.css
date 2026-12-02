@@ -1,0 +1,3 @@
+/* Legacy compatibility entry point. Homepage layout and canonical brand tokens
+   were moved to homestyle.css. Keep this file for existing external references. */
+@import url("homestyle.css");

@@ -1,0 +1,189 @@
+/* Customer-only commerce surfaces. The admin workspace has its own theme. */
+body.customer-experience {
+  --customer-frame:rgba(226,232,240,.8);
+  --customer-accent:#0284c7;
+  --customer-ink:#1b3a57;
+  --customer-muted:#62758a;
+}
+body.customer-experience [hidden] { display:none!important; }
+
+body.customer-experience :is(
+  .product,.home-product-card,.app-panel,.order-card,.checkout-form-section,
+  .order-summary,.online-payment-panel,.auth-card,.table-wrap,.home-recommendations,
+  .customer-faq,.faq-item,.about-us,.contact-section,.ticket-confirmation,.receipt-sheet
+) {
+  box-sizing:border-box;
+  transform:none;
+  border:1px solid var(--customer-frame);
+  box-shadow:inset 0 0 0 0 transparent,0 4px 16px rgba(27,58,87,.035);
+  transition:all .3s cubic-bezier(.25,.8,.25,1);
+}
+body.customer-experience :is(.home-product-card,.product) { position:relative; }
+body.customer-experience .product-open {
+  display:block; width:100%; padding:0; border:0; background:transparent;
+  color:inherit; font:inherit; text-align:inherit; cursor:pointer;
+}
+body.customer-experience .product-open > p:first-of-type { font-weight:600; font-size:.97rem; line-height:1.4; }
+body.customer-experience :is(.home-recommendations,.about-us,.contact-section) {
+  border-radius:18px; padding:clamp(18px,2.5vw,30px); background:#fff;
+}
+body.customer-experience .table-wrap { border-radius:12px; overflow:auto; }
+body.customer-experience :is(
+  .product,.home-product-card,.app-panel,.order-card,.checkout-form-section,
+  .order-summary,.online-payment-panel,.auth-card,.table-wrap,.home-recommendations,
+  .customer-faq,.faq-item,.about-us,.contact-section,.ticket-confirmation,.receipt-sheet
+):focus-within {
+  border-color:var(--customer-accent);
+  box-shadow:inset 0 0 0 1px var(--customer-accent),0 10px 20px rgba(0,0,0,.08),0 6px 6px rgba(2,132,199,.05);
+}
+@media (hover:hover) and (pointer:fine) {
+  body.customer-experience :is(
+    .product,.home-product-card,.app-panel,.order-card,.checkout-form-section,
+    .order-summary,.online-payment-panel,.auth-card,.table-wrap,.home-recommendations,
+    .customer-faq,.faq-item,.about-us,.contact-section,.ticket-confirmation,.receipt-sheet
+  ):hover {
+    transform:translateY(-4px); border-color:var(--customer-accent);
+    /* The extra inner stroke looks 2px thick without changing box dimensions. */
+    box-shadow:inset 0 0 0 1px var(--customer-accent),0 10px 20px rgba(0,0,0,.08),0 6px 6px rgba(2,132,199,.05);
+  }
+  body.customer-experience :is(
+    .product,.home-product-card,.app-panel,.order-card,.checkout-form-section,
+    .order-summary,.online-payment-panel,.auth-card,.table-wrap,.home-recommendations,
+    .customer-faq,.faq-item,.about-us,.contact-section,.ticket-confirmation,.receipt-sheet
+  ):hover:has(:is(
+    .product,.home-product-card,.app-panel,.order-card,.checkout-form-section,
+    .order-summary,.online-payment-panel,.auth-card,.table-wrap,.home-recommendations,
+    .customer-faq,.faq-item,.about-us,.contact-section,.ticket-confirmation,.receipt-sheet
+  ):hover) { transform:none; }
+}
+/* Earlier product-only styles lift on hover; avoid that effect on touch devices. */
+@media (hover:none), (pointer:coarse) {
+  body.customer-experience :is(.product,.home-product-card):hover { transform:none; }
+}
+
+/* Sort and saved-product controls share the collection's search/filter layout. */
+body.customer-experience .shop-sort-control {
+  display:flex; align-items:center; flex-wrap:wrap; gap:9px;
+  color:var(--customer-ink); font-size:.875rem; font-weight:650;
+}
+body.customer-experience .shop-sort-control select {
+  max-width:100%; min-height:42px; padding:9px 34px 9px 12px;
+  border:1px solid #cfdae5; border-radius:10px; background:#fff;
+  color:var(--customer-ink); font:inherit;
+}
+body.customer-experience .shop-wishlist-filter {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px;
+  padding:9px 14px; border:1px solid #d3dfeb; border-radius:10px;
+  color:var(--customer-ink); background:#fff; font:inherit; font-size:.875rem; cursor:pointer;
+}
+body.customer-experience .shop-wishlist-filter [data-wishlist-count] {
+  display:inline-grid; place-items:center; min-width:21px; min-height:21px; padding:1px 5px;
+  border-radius:999px; background:#eef4fa; color:#426480; font-size:.75rem; font-weight:700;
+}
+body.customer-experience .shop-wishlist-filter[aria-pressed="true"] {
+  color:#922c50; border-color:#efb7ca; background:#fff1f6;
+}
+body.customer-experience .wishlist-toggle {
+  position:absolute; top:12px; right:12px; z-index:2;
+  display:inline-flex; align-items:center; justify-content:center; flex:0 0 40px;
+  width:40px; height:40px; min-width:40px; padding:9px;
+  border:1px solid #dce5ef; border-radius:50%; background:rgba(255,255,255,.96);
+  color:#61778e; cursor:pointer; box-shadow:0 3px 10px rgba(27,58,87,.08);
+  transition:color .2s,background .2s,border-color .2s,box-shadow .2s;
+}
+body.customer-experience .wishlist-toggle svg { display:block; width:21px; height:21px; pointer-events:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; }
+body.customer-experience .wishlist-toggle[aria-pressed="true"] {
+  color:#ba3d68; background:#fff1f6; border-color:#edb4c8;
+}
+body.customer-experience .wishlist-toggle[aria-pressed="true"] svg { fill:currentColor; }
+body.customer-experience .wishlist-toggle:hover { color:#ba3d68; border-color:#dc93ae; background:#fff5f8; }
+body.customer-experience .wishlist-toggle:focus-visible { outline:3px solid #85c9e9; outline-offset:3px; }
+body.customer-experience .wishlist-toggle:disabled { opacity:.6; cursor:wait; }
+body.customer-experience .wishlist-status { color:var(--customer-muted); font-size:.875rem; line-height:1.6; margin:12px 0; }
+body.customer-experience .home-product-card .wishlist-toggle { top:12px; right:12px; }
+
+/* Order actions and the compact four-stage delivery overview. */
+body.customer-experience .quick-reorder-form { display:inline-flex; flex-wrap:wrap; gap:8px; margin:8px 8px 8px 0; }
+body.customer-experience .download-invoice-button { display:inline-flex; align-items:center; gap:8px; margin:8px 8px 8px 0; padding:10px 14px; border:1px solid #cedce8; border-radius:9px; color:var(--customer-ink); background:#fff; font:inherit; font-size:.875rem; font-weight:650; text-decoration:none; }
+body.customer-experience .download-invoice-button:hover { border-color:#8cb8d2; background:#eef7fc; }
+body.customer-experience .order-reorder-feedback { padding:14px 16px; border-radius:12px; line-height:1.65; overflow-wrap:anywhere; }
+body.customer-experience .order-progress {
+  list-style:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  padding:15px 0 8px; margin:20px 0; gap:0;
+}
+body.customer-experience .order-progress-step {
+  position:relative; min-width:0; display:flex; flex-direction:column; align-items:center;
+  text-align:center; gap:10px; padding:0 8px; color:#6a7d91; font-size:.875rem;
+}
+body.customer-experience .order-progress-step::before {
+  content:""; position:absolute; top:17px; left:0; right:0; height:3px;
+  background:#e0e7ef; z-index:0;
+}
+body.customer-experience .order-progress-step:first-child::before { left:50%; }
+body.customer-experience .order-progress-step:last-child::before { right:50%; }
+body.customer-experience .order-progress-marker {
+  position:relative; z-index:1; display:grid; place-items:center; width:36px; height:36px;
+  flex:0 0 36px; border:2px solid #d5e0eb; border-radius:50%; background:#fff;
+  color:#7a8da0; font-weight:750;
+}
+body.customer-experience .order-progress-step.is-complete::before,
+body.customer-experience .order-progress-step.is-current::before { background:#89c5df; }
+body.customer-experience .order-progress-step.is-complete .order-progress-marker {
+  color:#fff; border-color:#348dab; background:#348dab;
+}
+body.customer-experience .order-progress-step.is-current .order-progress-marker {
+  border-color:var(--customer-accent); color:var(--customer-accent);
+  box-shadow:0 0 0 5px rgba(2,132,199,.08);
+}
+body.customer-experience .order-progress-label { line-height:1.5; font-weight:650; overflow-wrap:anywhere; }
+body.customer-experience .order-progress-step.is-current .order-progress-label { color:var(--customer-ink); }
+body.customer-experience .order-progress-status { color:var(--customer-muted); font-size:.875rem; line-height:1.6; }
+body.customer-experience .order-progress-cancelled { padding:12px 15px; border:1px solid #efcdd5; border-radius:10px; color:#a43d50; background:#fff1f4; }
+
+/* Native details/summary stays usable with keyboard and JavaScript disabled. */
+body.customer-experience .customer-faq {
+  width:min(100%,820px); margin:28px auto 0; padding:clamp(20px,3vw,30px);
+  border-radius:17px; background:#fff;
+}
+body.customer-experience .customer-faq h2 { margin:0 0 10px; color:var(--customer-ink); font-size:1.5rem; letter-spacing:-.025em; }
+body.customer-experience .customer-faq > p { margin:0 0 22px; color:var(--customer-muted); line-height:1.65; }
+body.customer-experience .faq-item { margin:12px 0 0; border-radius:12px; background:#fff; }
+body.customer-experience .faq-item summary {
+  display:flex; justify-content:space-between; align-items:center; gap:18px;
+  padding:17px 18px; color:var(--customer-ink); font-size:.9375rem; font-weight:650;
+  line-height:1.5; cursor:pointer; list-style:none;
+}
+body.customer-experience .faq-item summary::-webkit-details-marker { display:none; }
+body.customer-experience .faq-item summary::after { content:"+"; flex:0 0 20px; text-align:center; color:var(--customer-accent); font-size:1.35rem; }
+body.customer-experience .faq-item[open] summary::after { content:"\2212"; }
+body.customer-experience .faq-item summary:focus-visible { outline:3px solid #85c9e9; outline-offset:3px; border-radius:10px; }
+body.customer-experience .faq-item > :not(summary) { margin:0; padding:0 18px 18px; color:var(--customer-muted); line-height:1.7; font-size:.9375rem; }
+body.customer-experience .faq-item a { color:#286786; text-underline-offset:3px; }
+
+@media(max-width:600px) {
+  body.customer-experience .product-open > p:first-of-type { font-size:.9rem; }
+  body.customer-experience .shop-sort-control { width:100%; }
+  body.customer-experience .shop-sort-control select { flex:1; min-width:0; }
+  body.customer-experience .wishlist-toggle { top:8px; right:8px; width:36px; height:36px; min-width:36px; padding:7px; }
+  body.customer-experience .order-progress-step { padding-inline:3px; font-size:.75rem; gap:8px; }
+  body.customer-experience .order-progress-marker { width:30px; height:30px; flex-basis:30px; font-size:.8rem; }
+  body.customer-experience .order-progress-step::before { top:14px; }
+  body.customer-experience .faq-item summary { padding:15px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body.customer-experience :is(
+    .product,.home-product-card,.app-panel,.order-card,.checkout-form-section,
+    .order-summary,.online-payment-panel,.auth-card,.table-wrap,.home-recommendations,
+    .customer-faq,.faq-item,.about-us,.contact-section,.ticket-confirmation,.receipt-sheet
+  ) { transform:none!important; transition:none!important; }
+  body.customer-experience .wishlist-toggle { transition:none; }
+}
+@media print {
+  body.customer-experience .receipt-sheet { border:0!important; }
+  body.customer-experience :is(
+    .product,.home-product-card,.app-panel,.order-card,.checkout-form-section,
+    .order-summary,.online-payment-panel,.auth-card,.table-wrap,.home-recommendations,
+    .customer-faq,.faq-item,.about-us,.contact-section,.ticket-confirmation,.receipt-sheet
+  ) { transform:none!important; box-shadow:none!important; border-color:#bbb!important; transition:none!important; }
+  body.customer-experience :is(.wishlist-toggle,.quick-reorder-form,.download-invoice-button) { display:none!important; }
+}

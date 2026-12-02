@@ -1,0 +1,14 @@
+Options -Indexes
+# Public machine-to-machine endpoint; authentication is its signed raw payload.
+<Files "paymongo-webhook.php">
+    Require all granted
+</Files>
+<FilesMatch "^(config(?:\..+)?\.php|.*\.(?:sql|bak|log|ini|env))$">
+    Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^(?:database|bin|tests|implementation-guide|\.git|\.agents|\.codex)(?:/|$) - [F,L,NC]
+
+# Keep the exact public callback outside future pretty-URL/catch-all rewrites.
+# This does not bypass authentication, signature checks, ModSecurity or a CDN WAF.
+RewriteRule ^paymongo-webhook\.php$ - [END]
